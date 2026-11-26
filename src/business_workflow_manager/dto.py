@@ -145,10 +145,15 @@ class DocumentNodeInfo(NodeInfo):
     """Read-only representation of a document node."""
 
     document_ref: str | None = None
+    file_number: str | None = None
 
     @classmethod
     def from_model(cls, node: DocumentNode) -> Self:  # type: ignore[override]
-        return cls(**_common_kwargs(node), document_ref=node.document_ref)
+        return cls(
+            **_common_kwargs(node),
+            document_ref=node.document_ref,
+            file_number=node.file_number,
+        )
 
 
 @dataclass(frozen=True)

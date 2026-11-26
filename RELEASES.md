@@ -1,3 +1,7 @@
+## Release 1.7.0
+
+- Add nullable `file_number` field to document nodes
+
 ## Release 1.6.1
 
 - Fix sync with github

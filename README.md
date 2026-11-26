@@ -354,7 +354,7 @@ All public API methods return **frozen dataclasses** (not ORM instances):
 | `WorkflowNodeInfo` | Workflow node (returned by `start_workflow`). |
 | `TaskNodeInfo` | Task node. |
 | `FormNodeInfo` | Form node (has `form_config`, `form_data`). |
-| `DocumentNodeInfo` | Document node (has `document_ref`). |
+| `DocumentNodeInfo` | Document node (has `document_ref` and `file_number`). |
 | `NoteNodeInfo` | Note node. |
 
 **Step options** (returned by `get_next_steps`):
@@ -437,7 +437,7 @@ The library provides these ORM models:
 | `WorkflowNode` | A running workflow instance. |
 | `TaskNode` | A running task within a workflow. |
 | `FormNode` | A form step being filled (has `form_config`, `form_data`). |
-| `DocumentNode` | A document step (has `document_ref`). |
+| `DocumentNode` | A document step (has `document_ref` and nullable `file_number`). |
 | `NoteNode` | An ad-hoc note attached to the workflow. |
 
 **Supporting models:**

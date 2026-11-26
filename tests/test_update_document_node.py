@@ -156,3 +156,26 @@ def test_url_unchanged_when_omitted(mgr: WorkflowManager, doc_node: DocumentNode
     mgr.update_document_node(doc_node.wf_node_id, url="https://example.com/doc")
     result = mgr.update_document_node(doc_node.wf_node_id, title="New Title")
     assert result.url == "https://example.com/doc"
+
+
+def test_file_number_default_none(mgr: WorkflowManager, doc_node: DocumentNodeInfo):
+    assert doc_node.file_number is None
+
+
+def test_file_number_set(mgr: WorkflowManager, doc_node: DocumentNodeInfo):
+    result = mgr.update_document_node(doc_node.wf_node_id, file_number="1234")
+    assert result.file_number == "1234"
+
+
+def test_clear_file_number(mgr: WorkflowManager, doc_node: DocumentNodeInfo):
+    mgr.update_document_node(doc_node.wf_node_id, file_number="1234")
+    result = mgr.update_document_node(doc_node.wf_node_id, file_number=None)
+    assert result.file_number is None
+
+
+def test_file_number_unchanged_when_omitted(
+    mgr: WorkflowManager, doc_node: DocumentNodeInfo
+):
+    mgr.update_document_node(doc_node.wf_node_id, file_number="1234")
+    result = mgr.update_document_node(doc_node.wf_node_id, title="New Title")
+    assert result.file_number == "1234"

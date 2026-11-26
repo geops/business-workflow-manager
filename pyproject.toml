@@ -1,6 +1,6 @@
 [project]
 name = "business-workflow-manager"
-version = "1.6.1"
+version = "1.7.0"
 description = "Reusable workflow engine with ORM models, YAML config, and runtime step progression"
 readme = { file = "README.md", content-type = "text/markdown"}
 license = "LGPL-3.0-only"
@@ -92,7 +92,7 @@ ignore = [
 [dependency-groups]
 dev = [
     "psycopg>=3.3.4",
-    "pyright>=1.1.409",
+    "pyright[nodejs]>=1.1.409",
     "pytest>=9.0.3",
     "ruff>=0.15.12",
     "sphinx",

@@ -653,6 +653,7 @@ class WorkflowManager:
         *,
         note: str | None = None,
         url: str | None = None,
+        file_number: str | None = None,
         is_public: bool = False,
         parent_id: int | None = None,
     ) -> DocumentNodeInfo:
@@ -672,6 +673,7 @@ class WorkflowManager:
             started_at: Timestamp for started_at/finished_at/deadline.
             document_ref: Reference identifier for the document.
             note: Optional note text.
+            file_number: Optional file number (Aktennummer) of the document.
             is_public: Whether the document is publicly visible (default False).
             parent_id: Optional reference node ID. The method walks up from this
                 node to find the nearest TaskNode or WorkflowNode as parent.
@@ -697,6 +699,7 @@ class WorkflowManager:
             deadline=started_at,
             entity_id=entity_id,
             document_ref=document_ref,
+            file_number=file_number,
             version=None,
             config=None,
             note=note,
@@ -779,6 +782,7 @@ class WorkflowManager:
         note: str | None | _Unset = UNSET,
         url: str | None | _Unset = UNSET,
         document_ref: str | None | _Unset = UNSET,
+        file_number: str | None | _Unset = UNSET,
         is_public: bool | None = None,
     ) -> DocumentNodeInfo:
         """Update a DocumentNode's fields.
@@ -792,6 +796,7 @@ class WorkflowManager:
             started_at: New started_at datetime (or None to leave unchanged).
             note: New note (pass None to clear, omit to leave unchanged).
             document_ref: New document reference (pass None to clear, omit to leave unchanged).
+            file_number: New file number (pass None to clear, omit to leave unchanged).
             is_public: New visibility (or None to leave unchanged).
 
         Returns:
@@ -814,6 +819,8 @@ class WorkflowManager:
             node.url = url
         if document_ref is not UNSET:
             node.document_ref = document_ref
+        if file_number is not UNSET:
+            node.file_number = file_number
         if is_public is not None:
             node.is_public = is_public
 

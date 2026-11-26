@@ -333,6 +333,7 @@ class DocumentNode(Node):
         "polymorphic_load": "inline",
     }
     document_ref: Mapped[str | None] = mapped_column(nullable=True, default=None)
+    file_number: Mapped[str | None] = mapped_column(nullable=True, default=None)
 
 
 class NoteNode(Node):

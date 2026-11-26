@@ -293,3 +293,23 @@ def test_url_set(mgr: WorkflowManager):
         url="https://example.com/doc",
     )
     assert result.url == "https://example.com/doc"
+
+
+def test_file_number_default_none(mgr: WorkflowManager):
+    ts = datetime(2024, 6, 15)
+    result = mgr.create_document_node(
+        entity_id="entity-1", title="Doc", started_at=ts, document_ref="REF-1"
+    )
+    assert result.file_number is None
+
+
+def test_file_number_set(mgr: WorkflowManager):
+    ts = datetime(2024, 6, 15)
+    result = mgr.create_document_node(
+        entity_id="entity-1",
+        title="Doc",
+        started_at=ts,
+        document_ref="REF-1",
+        file_number="1234",
+    )
+    assert result.file_number == "1234"
