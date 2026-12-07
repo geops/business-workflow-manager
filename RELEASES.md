@@ -1,3 +1,9 @@
+## Release 1.8.0
+
+- Allow updating `status`, `finished_at` and `deadline` of document nodes with `update_document_node`. Without a status, saving a document still completes it.
+- **Behaviour change:** `create_document_node` now creates ad-hoc documents open (`STARTED`), without `finished_at` and with the current time as `deadline`. Before, they were created completed with all timestamps equal to `started_at`.
+- **Behaviour change:** documents created from a workflow config without `time_period` now get the current time as `deadline`. Before, they had none.
+
 ## Release 1.7.0
 
 - Add nullable `file_number` field to document nodes

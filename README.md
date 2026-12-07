@@ -199,6 +199,8 @@ Status transitions have side effects:
 
 With `cascade=True`, parent deadlines are extended and finished parents are reopened.
 
+`update_document_node` accepts `status`, `finished_at` and `deadline` as well, with the same status side effects (no cascade checks). If no status is given, saving a document completes it. For `finished_at` and `deadline`, `None` clears the value and omitting the argument leaves it unchanged.
+
 ### 7. Creating Ad-hoc Documents
 
 Documents can be created independently of a workflow step definition (no config required):
@@ -219,12 +221,12 @@ with Session(engine) as session:
         is_public=True,
         parent_id=task_node.wf_node_id,  # optional: attach under a task or workflow
     )
-    # => DocumentNodeInfo(wf_node_id=..., status=FINISHED, document_ref="DOC-2024-001")
+    # => DocumentNodeInfo(wf_node_id=..., status=STARTED, document_ref="DOC-2024-001")
 
     session.commit()
 ```
 
-Ad-hoc documents are always created with `status=FINISHED` and all timestamps (`started_at`, `finished_at`, `deadline`) set to the same value. If `parent_id` is provided, the method walks up from that node to find the nearest `TaskNode` (preferred) or `WorkflowNode` ancestor. If no suitable parent is found, the document is created at the top level. This means creation never fails due to parent resolution.
+Ad-hoc documents are created with `status=STARTED`, no `finished_at`, the given `started_at` and the current time as `deadline` — the same values as a document created from a workflow config without `time_period`. If `parent_id` is provided, the method walks up from that node to find the nearest `TaskNode` (preferred) or `WorkflowNode` ancestor. If no suitable parent is found, the document is created at the top level. This means creation never fails due to parent resolution.
 
 `create_note_node` works the same way but without a `document_ref` field:
 
@@ -306,8 +308,8 @@ with WorkflowManager(session) as mgr:
 | `create_task_node(entity_id, title, started_at, *, ...)` | Create an ad-hoc task node (status=STARTED). Returns `TaskNodeInfo`. |
 | `update_task_node(node_id, *, ...)` | Update a task node with business-rule enforcement. Returns `NodeInfo`. |
 | `update_form_node(node_id, *, ...)` | Update a form node (propagates answers to node.data, sets FINISHED). Returns `FormNodeInfo`. |
-| `create_document_node(entity_id, title, started_at, document_ref, *, ...)` | Create an ad-hoc document node. Returns `DocumentNodeInfo`. |
-| `update_document_node(node_id, *, ...)` | Update a document node (always sets status to FINISHED). Returns `DocumentNodeInfo`. |
+| `create_document_node(entity_id, title, started_at, document_ref, *, ...)` | Create an ad-hoc document node (status=STARTED, deadline=now). Returns `DocumentNodeInfo`. |
+| `update_document_node(node_id, *, ...)` | Update a document node (sets the given status, default FINISHED; also `finished_at`, `deadline`). Returns `DocumentNodeInfo`. |
 | `create_note_node(entity_id, title, started_at, *, ...)` | Create an ad-hoc note node. Returns `NoteNodeInfo`. |
 | `update_note_node(node_id, *, ...)` | Update a note node (always sets status to FINISHED). Returns `NoteNodeInfo`. |
 | `delete_node(node_id)` | Delete a node (fails if it has children or is readonly). |
@@ -590,7 +592,7 @@ workflow:
           title: <string | translated>
           optional: <bool>       # Default: false
           condition: <jmespath>  # Optional, skip if false
-          time_period: <int | null>
+          time_period: <int | null>  # Default: the creation time (deadline = now)
         - type: form
           key: <uuid>
           title: <string | translated>

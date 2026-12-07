@@ -659,8 +659,9 @@ class WorkflowManager:
     ) -> DocumentNodeInfo:
         """Create an ad-hoc document node (not from a workflow config).
 
-        The document is created with status=FINISHED and started_at, finished_at,
-        and deadline all set to the same value.
+        The document is created with status=STARTED, without finished_at and with
+        the current time as deadline, like a document created from a workflow
+        config without ``time_period``.
 
         If parent_id is provided, the method walks up the node tree starting at
         that node to find a suitable parent (TaskNode first, then WorkflowNode).
@@ -670,7 +671,7 @@ class WorkflowManager:
         Args:
             entity_id: The entity to attach this document to.
             title: Document title.
-            started_at: Timestamp for started_at/finished_at/deadline.
+            started_at: Start timestamp.
             document_ref: Reference identifier for the document.
             note: Optional note text.
             file_number: Optional file number (Aktennummer) of the document.
@@ -693,10 +694,10 @@ class WorkflowManager:
 
         node = DocumentNode(
             title=title,
-            status=NodeStatus.FINISHED,
+            status=NodeStatus.STARTED,
             started_at=started_at,
-            finished_at=started_at,
-            deadline=started_at,
+            finished_at=None,
+            deadline=datetime.now(),
             entity_id=entity_id,
             document_ref=document_ref,
             file_number=file_number,
@@ -778,7 +779,10 @@ class WorkflowManager:
         node_id: int,
         *,
         title: str | None = None,
+        status: NodeStatus = NodeStatus.FINISHED,
         started_at: datetime | None = None,
+        finished_at: datetime | None | _Unset = UNSET,
+        deadline: datetime | None | _Unset = UNSET,
         note: str | None | _Unset = UNSET,
         url: str | None | _Unset = UNSET,
         document_ref: str | None | _Unset = UNSET,
@@ -787,13 +791,18 @@ class WorkflowManager:
     ) -> DocumentNodeInfo:
         """Update a DocumentNode's fields.
 
-        Saving a document always sets its status to FINISHED. Only non-None
-        (non-sentinel) arguments are applied.
+        Only non-None (non-sentinel) arguments are applied. If no status is
+        given, saving a document sets its status to FINISHED. Status
+        transitions have the same side effects as update_task_node; no cascade
+        checks are performed.
 
         Args:
             node_id: ID of the DocumentNode to update.
             title: New title (or None to leave unchanged).
+            status: New status (default: finish the document).
             started_at: New started_at datetime (or None to leave unchanged).
+            finished_at: New finished_at (pass None to clear, omit to leave unchanged).
+            deadline: New deadline (pass None to clear, omit to leave unchanged).
             note: New note (pass None to clear, omit to leave unchanged).
             document_ref: New document reference (pass None to clear, omit to leave unchanged).
             file_number: New file number (pass None to clear, omit to leave unchanged).
@@ -813,6 +822,10 @@ class WorkflowManager:
             node.title = title
         if started_at is not None:
             node.started_at = started_at
+        if finished_at is not UNSET:
+            node.finished_at = finished_at
+        if deadline is not UNSET:
+            node.deadline = deadline
         if note is not UNSET:
             node.note = note
         if url is not UNSET:
@@ -824,7 +837,7 @@ class WorkflowManager:
         if is_public is not None:
             node.is_public = is_public
 
-        _update_node_status(node, NodeStatus.FINISHED)
+        _update_node_status(node, status)
         self.trigger_events(node)
 
         self.session.flush()

@@ -187,7 +187,10 @@ class Document(WorkflowConfig):
     is_optional: Mapped[bool] = mapped_column(nullable=True, use_existing_column=True)
 
     def create_node(self, entity_id: str) -> "DocumentNode":
-        return self._create_node(DocumentNode, entity_id)
+        node = self._create_node(DocumentNode, entity_id)
+        if node.deadline is None:
+            node.deadline = node.started_at
+        return node
 
 
 # --- link.py ---

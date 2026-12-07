@@ -232,6 +232,11 @@ parent/grandparent nodes:
 With ``cascade=True``, parent deadlines are extended and finished parents are
 reopened.
 
+``update_document_node`` accepts ``status``, ``finished_at`` and ``deadline`` as
+well, with the same status side effects (no cascade checks). If no status is
+given, saving a document completes it. For ``finished_at`` and ``deadline``,
+``None`` clears the value and omitting the argument leaves it unchanged.
+
 7. Creating Ad-hoc Documents
 -----------------------------
 
@@ -255,12 +260,13 @@ required):
            is_public=True,
            parent_id=task_node.wf_node_id,  # optional: attach under a task or workflow
        )
-       # => DocumentNodeInfo(wf_node_id=..., status=FINISHED, document_ref="DOC-2024-001")
+       # => DocumentNodeInfo(wf_node_id=..., status=STARTED, document_ref="DOC-2024-001")
 
        session.commit()
 
-Ad-hoc documents are always created with ``status=FINISHED`` and all timestamps
-(``started_at``, ``finished_at``, ``deadline``) set to the same value. If
+Ad-hoc documents are created with ``status=STARTED``, no ``finished_at``, the
+given ``started_at`` and the current time as ``deadline`` — the same values as a
+document created from a workflow config without ``time_period``. If
 ``parent_id`` is provided, the method walks up from that node to find the
 nearest ``TaskNode`` (preferred) or ``WorkflowNode`` ancestor. If no suitable
 parent is found, the document is created at the top level. This means creation
@@ -408,7 +414,7 @@ YAML Schema Reference
              title: <string | translated>
              optional: <bool>       # Default: false
              condition: <jmespath>  # Optional, skip if false
-             time_period: <int | null>
+             time_period: <int | null>  # Default: the creation time (deadline = now)
            - type: form
              key: <uuid>
              title: <string | translated>

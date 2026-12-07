@@ -1,6 +1,6 @@
 """Tests for WorkflowManager.create_document_node."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import StringIO
 
 import pytest
@@ -55,7 +55,7 @@ def test_basic_creation(mgr: WorkflowManager):
     assert result.entity_id == "entity-1"
 
 
-def test_status_is_finished(mgr: WorkflowManager):
+def test_status_is_started(mgr: WorkflowManager):
     ts = datetime(2024, 6, 15, 10, 0, 0)
     result = mgr.create_document_node(
         entity_id="entity-1",
@@ -63,11 +63,12 @@ def test_status_is_finished(mgr: WorkflowManager):
         started_at=ts,
         document_ref="REF-1",
     )
-    assert result.status == NodeStatus.FINISHED
+    assert result.status == NodeStatus.STARTED
 
 
-def test_timestamps_all_same(mgr: WorkflowManager):
+def test_timestamps(mgr: WorkflowManager):
     ts = datetime(2024, 6, 15, 10, 0, 0)
+    before = datetime.now()
     result = mgr.create_document_node(
         entity_id="entity-1",
         title="Doc",
@@ -75,8 +76,56 @@ def test_timestamps_all_same(mgr: WorkflowManager):
         document_ref="REF-1",
     )
     assert result.started_at == ts
-    assert result.finished_at == ts
-    assert result.deadline == ts
+    assert result.finished_at is None
+    assert result.deadline is not None
+    assert before <= result.deadline <= datetime.now()
+
+
+WORKFLOW_WITH_DOCUMENT = """\
+workflow:
+  title: Test workflow
+  version: 1
+  min_per_entity: 0
+  max_per_entity: null
+  start_task_ref: task1
+  tasks:
+    task1:
+      title: Task 1
+      steps:
+        - type: document
+          title: Document {time_period}
+      links:
+        - task_ref: END
+    END:
+      title: __END__
+      steps: []
+      links: []
+"""
+
+
+@pytest.mark.parametrize(
+    ("time_period", "expected_days"), [("", 0), ("\n          time_period: 3", 3)]
+)
+def test_document_from_workflow_config_has_same_start_values(
+    mgr: WorkflowManager, time_period: str, expected_days: int
+):
+    config = WORKFLOW_WITH_DOCUMENT.format(time_period=time_period)
+    wf = mgr.load_workflow_from_file(StringIO(config)).workflow
+    mgr.session.flush()
+    mgr.session.expire_all()
+    wf_node = mgr.start_workflow(wf.wf_config_id, entity_id="entity-1")
+    task = mgr.start_next_step(
+        wf_node.wf_node_id,
+        mgr.get_next_steps(wf_node.wf_node_id).available_options[0].wf_config_id,
+    )
+    document = mgr.start_next_step(
+        task.wf_node_id,
+        mgr.get_next_steps(task.wf_node_id).available_options[0].wf_config_id,
+    )
+    assert isinstance(document, DocumentNodeInfo)
+    assert document.status == NodeStatus.STARTED
+    assert document.finished_at is None
+    assert document.deadline == document.started_at + timedelta(days=expected_days)
 
 
 def test_no_config(mgr: WorkflowManager):
